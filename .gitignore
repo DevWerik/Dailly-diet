@@ -1,0 +1,22 @@
+# Dependências
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+.pnpm-debug.log
+
+# Compilação
+/dist
+/build
+
+# Variáveis de Ambiente
+.env
+.env.*
+.DS_Store # Arquivos do Mac OS
+
+# VS Code (Opcional)
+.vscode/
+
+# Logs e Cache
+/logs
+.eslintcache
