@@ -1,6 +1,7 @@
 import fastify from "fastify";
 import cookie from "@fastify/cookie";
 import { usersRoutes } from "./routes/users";
+import { meals} from "./routes/meals";
 
 export const app = fastify() 
 
