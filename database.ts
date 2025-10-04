@@ -1,7 +1,7 @@
-import { knex, knex as setupKnex } from "knex";
+import { Knex, knex as setupKnex } from "knex";
 import { env } from "./env";
 
-export const config: knex.Config = {
+export const config: Knex.Config = {
   client: env.DATABASE_CLIENT,
   connection:
     env.DATABASE_CLIENT === "sqlite"
@@ -16,4 +16,4 @@ export const config: knex.Config = {
   },
 };
 
-export const database = setupKnex(config);
+export const knex = setupKnex(config);

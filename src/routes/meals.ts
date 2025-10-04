@@ -1,8 +1,16 @@
-import { FastifyInstance } from "fastify";
-import { checkSessionIdExists } from "../middlewares/check-session-id-exists";
+import { FastifyInstance, FastifyRequest } from "fastify";
+import { checkSessionIdExists } from "../../middlewares/check-session-id-exists";
 import { z } from "zod"; 
 import { randomUUID } from "node:crypto"
-import knex from "knex";
+import { knex } from "knex";
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    user: {
+      id: string;
+    };
+  }
+}
 
 export async function meals(app: FastifyInstance) {
   app.post("/", async (request, reply) => {
@@ -27,26 +35,27 @@ export async function meals(app: FastifyInstance) {
 
     return reply.status(201).send();
   });
-}
 
-app.get("/", { preHandler: [checkSessionIdExists] }, async (request, reply) => {
-const meals = await knex("meals")
-.where({ "user_id": request.user?id })
-.orderBy("date", "desc")
+  app.get("/", { preHandler: [checkSessionIdExists] }, async (request, reply) => {
+    const meals = await knex("meals")
+      .where({ "user_id": request.user?.id })
+      .orderBy("date", "desc")
 
-return reply.send({meals})
-})
+    return reply.send({ meals })
+  })
 
-app.get("/:id", { preHandler: [checkSessionIdExists] }, async (request, reply) => {
-    const parasmSchema = z.object({
-        const {mealId} = parasmSchema.parse(request.params)
-        const meal = await knex("meals").whereRaw({id: mealId}).first()
-
-        if (!meal) {
-            return reply.status(404).send({message: "Meal not found."})
-        }
-
-        return reply.send({meal})
-
+  app.get("/:id", { preHandler: [checkSessionIdExists] }, async (request, reply) => {
+    const paramsSchema = z.object({
+      id: z.string().uuid(),
     })
+
+    const { id: mealId } = paramsSchema.parse(request.params)
+    const meal = await knex("meals").where({ id: mealId }).first()
+
+    if (!meal) {
+      return reply.status(404).send({ message: "Meal not found." })
+    }
+
+    return reply.send({ meal })
+  })
 }

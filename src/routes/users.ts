@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { z } from "zod";
-import knex from "knex";
-import { randomUUID } from "node:crypto"
+import { knex } from "knex";
+import { randomUUID } from "node:crypto";
 
 export async function usersRoutes(app: FastifyInstance) {
   app.post("/users", async (request, reply) => {
@@ -15,7 +15,7 @@ export async function usersRoutes(app: FastifyInstance) {
     if (!sessionId) {
       sessionId = randomUUID();
 
-      reply.cookie("sessionId", sessionId, {
+      reply.setCookie("sessionId", sessionId, {
         path: "/",
         maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
       });
@@ -23,8 +23,10 @@ export async function usersRoutes(app: FastifyInstance) {
 
     const { name, email } = createUserBodySchema.parse(request.body);
 
+    const userByEmail = await knex("users").where({ email }).first();
+
     if (userByEmail) {
-        return reply.status(400).send({ message: "Email already exists." });
+      return reply.status(400).send({ message: "Email already exists." });
     }
 
     await knex("users").insert({
@@ -36,5 +38,4 @@ export async function usersRoutes(app: FastifyInstance) {
 
     return reply.status(201).send();
   });
-
-    }
+}
